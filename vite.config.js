@@ -3,11 +3,14 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: '/student-analytics/',
+
   devtools: {
-    // Remove this `apply` property to enable devtools for build as well
     apply: 'serve',
   },
+
   plugins: [react()],
+
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.js',
