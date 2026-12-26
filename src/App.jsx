@@ -7,12 +7,15 @@ import BarChartComponent from "./components/BarChartComponent";
 import PieChartComponent from "./components/PieChartComponent";
 import LineChartComponent from "./components/LineChartComponent";
 import StudentTable from "./components/StudentTable";
+import { students as fallbackStudents } from "./data/students";
 
 import "./App.css";
 
 function App() {
-  const [students, setStudents] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [students, setStudents] = useState(
+    import.meta.env.DEV ? [] : fallbackStudents
+  );
+  const [loading, setLoading] = useState(import.meta.env.DEV);
   const [error, setError] = useState("");
 
   const [department, setDepartment] = useState("All");
@@ -20,8 +23,12 @@ function App() {
 
   const [drillDown, setDrillDown] = useState(null);
 
-  // Fetch data from REST API
+  // Fetch data from REST API (use bundled data in production / GitHub Pages)
   useEffect(() => {
+    if (!import.meta.env.DEV) {
+      return;
+    }
+
     const controller = new AbortController();
 
     async function fetchStudents() {
@@ -43,7 +50,11 @@ function App() {
         setStudents(result);
       } catch (err) {
         if (err.name !== "AbortError") {
-          setError(err.message);
+          console.warn(
+            "API unavailable, falling back to local student data:",
+            err.message
+          );
+          setStudents(fallbackStudents);
         }
       } finally {
         if (!controller.signal.aborted) {
